@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b35">
+<title>شبكات مسهمة | أهَب</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="brand"><span class="mark">أهَب</span><div><h1>شبكات مسهمة</h1><p>أنشئ شبكة عربية مترابطة للطباعة والحل</p></div></div><span class="offline">◆ تطبيق مستقل</span></header>
+<main>
+<section class="panel controls"><div class="section-title"><div><h2>إعداد الشبكات</h2><p>تتطابق الحروف عند كل تقاطع قبل عرض الشبكة.</p></div><button id="generate" class="primary">إنشاء الشبكات</button></div>
+<div class="settings">
+<label>عدد الشبكات <input id="count" type="number" min="1" max="8" value="3"></label>
+<label>الأجوبة في كل شبكة <input id="slots" type="number" min="4" max="8" value="6"></label>
+<label>أقصر جواب (حرف) <input id="minLen" type="number" min="2" max="6" value="3"></label>
+<label>أطول جواب (حرف) <input id="maxLen" type="number" min="3" max="9" value="7"></label>
+<label>المفردات <select id="category"><option value="all">كل الفئات</option></select></label>
+</div><p id="status" aria-live="polite"></p></section>
+<section id="puzzles" class="puzzles" aria-live="polite"></section>
+<section class="panel dictionary"><details><summary>إدارة قاموس المفردات <span id="dictCount"></span></summary><p>المفردات وتعريفاتها أصلية لهذا التطبيق. أضف تعريفا قصيرا دقيقا من صياغتك؛ تحفظ التغييرات في هذا المتصفح فقط.</p>
+<form id="entryForm"><label>الإجابة <input id="answer" required maxlength="12" dir="rtl" placeholder="كلمة عربية"></label><label>التعريف <input id="clue" required maxlength="100" placeholder="تعريف موجز"></label><label>الفئة <input id="newCategory" maxlength="24" value="عام"></label><button class="primary">إضافة</button></form>
+<div class="dict-tools"><button id="exportDict">تصدير JSON</button><label class="file-button">استيراد JSON<input id="importDict" type="file" accept="application/json"></label><button id="resetDict">استعادة القاموس الأصلي</button></div><div id="entries" class="entries"></div></details></section>
+<footer>مولّد شبكات مسهمة مستقل · يمكن تثبيته من المتصفح</footer>
+</main><script type="module" src="app.js"></script></body></html>

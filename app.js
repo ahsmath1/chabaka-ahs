@@ -1,0 +1,20 @@
+import {clean,buildPuzzle} from './engine.js';
+const builtin=await (await fetch('./data/lexicon.json')).json();
+let lexicon=JSON.parse(localStorage.getItem('ahb-lexicon')||'null')||builtin;
+const $=s=>document.querySelector(s); const normEntry=e=>({...e,answer:clean(e.answer)}); const key=(x,y)=>`${x},${y}`;
+const validEntry=e=>/^[\u0621-\u064A]+$/.test(e.answer)&&e.clue?.trim().length>2;
+function save(){lexicon=lexicon.map(normEntry).filter(validEntry);localStorage.setItem('ahb-lexicon',JSON.stringify(lexicon));renderDictionary()}
+function categories(){const s=$('#category'),was=s.value; s.innerHTML='<option value="all">كل الفئات</option>'+[...new Set(lexicon.map(e=>e.category||'عام'))].sort().map(x=>`<option>${esc(x)}</option>`).join('');if([...s.options].some(o=>o.value===was))s.value=was}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderDictionary(){categories();$('#dictCount').textContent=`(${lexicon.length} مفردة)`;$('#entries').innerHTML=lexicon.map((e,i)=>`<div class="entry-row"><strong>${esc(e.answer)}</strong><span class="definition">${esc(e.clue)} · ${esc(e.category||'عام')}</span><button data-remove="${i}" aria-label="حذف">حذف</button></div>`).join('')}
+function draw(p){let html=`<div class="grid" style="--cols:${p.cols}" role="img" aria-label="شبكة كلمات عربية">`;for(let y=p.minY;y<=p.maxY;y++)for(let x=p.maxX;x>=p.minX;x--){const k=key(x,y);if(p.clues.has(k)){const a=p.clues.get(k);html+=`<div class="cell clue"><span class="arrow">${a.dir==='H'?'←':'↓'}</span><span class="clue-text">${esc(a.word.clue)}</span></div>`}else if(p.letters.has(k))html+='<div class="cell" aria-label="مربع إجابة"></div>';else html+='<div class="cell empty"></div>'}return html+'</div>'}
+function generate(){const count=Math.min(8,Math.max(1,+$('#count').value||1)),slots=Math.min(8,Math.max(4,+$('#slots').value||6)),min=Math.max(2,+$('#minLen').value||3),max=Math.max(min,+$('#maxLen').value||7),cat=$('#category').value;const dict=lexicon.map(normEntry).filter(e=>validEntry(e)&&e.answer.length>=min&&e.answer.length<=max&&(cat==='all'||e.category===cat));const out=[];for(let i=0;i<count;i++){const p=buildPuzzle({slots,min,max},dict);if(!p){$('#status').textContent=`تعذر بناء ${count} شبكات مكتملة. جرّب مفردات أكثر أو أجوبة أقل.`;return}out.push(p)}
+ $('#puzzles').innerHTML=out.map(p=>`<article class="puzzle">${draw(p)}<p class="signature">générer par Ahb</p><button class="print-btn" onclick="window.print()">طباعة الشبكات / PDF</button></article>`).join('');$('#status').textContent=`تم التحقق من ${out.length} شبكات، ${slots} أجوبة متقاطعة في كل شبكة.`;window._ahb=out}
+$('#generate').addEventListener('click',generate);
+$('#entryForm').addEventListener('submit',e=>{e.preventDefault();const item=normEntry({answer:$('#answer').value,clue:$('#clue').value,category:$('#newCategory').value.trim()||'عام'});if(!validEntry(item)){alert('أدخل كلمة عربية وتعريفا واضحا.');return}if(lexicon.some(x=>clean(x.answer)===item.answer)){alert('هذه الإجابة موجودة بالفعل.');return}lexicon.push(item);save();e.target.reset();$('#newCategory').value='عام'});
+$('#entries').addEventListener('click',e=>{if(e.target.dataset.remove!==undefined){lexicon.splice(+e.target.dataset.remove,1);save()}});
+$('#exportDict').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lexicon,null,2)],{type:'application/json'}));a.download='ahb-arabic-lexicon.json';a.click();URL.revokeObjectURL(a.href)};
+$('#importDict').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data)||!data.every(x=>x.answer&&x.clue))throw Error();lexicon=data.map(normEntry);save()}catch{alert('تعذر استيراد الملف. استخدم مصفوفة JSON فيها answer وclue وcategory.')}e.target.value=''};
+$('#resetDict').onclick=()=>{lexicon=builtin.map(normEntry);save()};
+renderDictionary();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
