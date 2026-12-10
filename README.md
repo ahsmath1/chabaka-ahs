@@ -14,7 +14,7 @@ Le dictionnaire `data/lexicon.json` est un petit jeu original rédigé pour ce p
 - Vocabulaire: catégories et taille du dictionnaire local.
 - Définition: une définition courte, conçue pour une réponse exacte; sélection aléatoire parmi les entrées compatibles.
 - Croisements: chaque nouvelle réponse doit partager au moins une lettre exacte avec le réseau et ne peut contredire aucune lettre déjà posée.
-- Structure: nombre de réponses par grille (réglable); génération refusée si un réseau complet validé n’est pas trouvé.
+- Structure: 10 réponses par grille par défaut, réglables entre 8 et 12; la page A4 bascule en portrait ou paysage pour agrandir la grille selon ses proportions. Génération refusée si un réseau complet validé n’est pas trouvé.
 - Validation: toutes les entrées ont une réponse de la longueur attendue; toutes les cellules communes ont la même lettre; aucun indice n’est orphelin.
 
 Le nombre de grilles est réglable. Les réponses restent dans l’état interne/local pour validation, et ne sont jamais affichées dans le PDF. Exporter via le bouton PDF ou la boîte d’impression du navigateur: papier A4, portrait. Chaque puzzle est une page; seule la mention exacte `générer par Ahb` apparaît sous la grille. Le numéro de page est omis.
